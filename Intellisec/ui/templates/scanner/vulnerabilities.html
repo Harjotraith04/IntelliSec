@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+    <style>
+        .filters-bar {
+            background: #1a1928;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .filter-group label {
+            display: block;
+            color: #8180a0;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem;
+            background: #131220;
+            border: 1px solid #2b2a3d;
+            border-radius: 6px;
+            color: #d7e6e1;
+            font-size: 1rem;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        
+        .apply-filters-btn {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .apply-filters-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
+        }
+        
+        .vuln-card {
+            background: #1a1928;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .vuln-card:hover {
+            border-color: #00ff88;
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.1);
+        }
+        
+        .vuln-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .vuln-title {
+            flex: 1;
+        }
+        
+        .vuln-title h3 {
+            color: #00ff88;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .vuln-cve {
+            color: #8180a0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .vuln-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .severity-critical {
+            background: rgba(251, 110, 136, 0.2);
+            color: #fb6e88;
+            border: 1px solid #fb6e88;
+        }
+        
+        .severity-high {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+            border: 1px solid #ffa500;
+        }
+        
+        .severity-medium {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+        
+        .severity-low {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+        
+        .exploitable-badge {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff4444;
+            border: 1px solid #ff4444;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .vuln-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .vuln-detail-item {
+            background: #131220;
+            padding: 0.75rem;
+            border-radius: 6px;
+        }
+        
+        .vuln-detail-label {
+            color: #8180a0;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .vuln-detail-value {
+            color: #d7e6e1;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .cvss-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .cvss-critical { color: #fb6e88; }
+        .cvss-high { color: #ffa500; }
+        .cvss-medium { color: #ffd700; }
+        .cvss-low { color: #00ff88; }
+        
+        .vuln-description {
+            color: #8180a0;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .vuln-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .view-details-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+        
+        .view-details-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 255, 136, 0.3);
+        }
+        
+        .remediation-btn {
+            background: transparent;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+        
+        .remediation-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a1928 0%, #2b2a3d 100%);
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #8180a0;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <h3 class="title">
+                <svg width="24" height="24" fill="none" stroke="#fb6e88" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                Vulnerabilities
+            </h3>
+
+            <!-- Statistics Summary -->
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <div class="stat-value cvss-critical">{{ @vuln_stats.critical ?? 0 }}</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value cvss-high">{{ @vuln_stats.high ?? 0 }}</div>
+                    <div class="stat-label">High</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value cvss-medium">{{ @vuln_stats.medium ?? 0 }}</div>
+                    <div class="stat-label">Medium</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value cvss-low">{{ @vuln_stats.low ?? 0 }}</div>
+                    <div class="stat-label">Low</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ff4444;">{{ @vuln_stats.exploitable ?? 0 }}</div>
+                    <div class="stat-label">Exploitable</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-bar">
+                <form method="GET" action="/scanner/vulnerabilities">
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label>Severity</label>
+                            <select name="severity" class="filter-select">
+                                <option value="">All Severities</option>
+                                <option value="Critical" {{ @GET.severity == 'Critical' ? 'selected' : '' }}>Critical</option>
+                                <option value="High" {{ @GET.severity == 'High' ? 'selected' : '' }}>High</option>
+                                <option value="Medium" {{ @GET.severity == 'Medium' ? 'selected' : '' }}>Medium</option>
+                                <option value="Low" {{ @GET.severity == 'Low' ? 'selected' : '' }}>Low</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Status</label>
+                            <select name="status" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="Open" {{ @GET.status == 'Open' ? 'selected' : '' }}>Open</option>
+                                <option value="In Progress" {{ @GET.status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
+                                <option value="Fixed" {{ @GET.status == 'Fixed' ? 'selected' : '' }}>Fixed</option>
+                                <option value="Accepted Risk" {{ @GET.status == 'Accepted Risk' ? 'selected' : '' }}>Accepted Risk</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Exploitability</label>
+                            <select name="exploitable" class="filter-select">
+                                <option value="">All</option>
+                                <option value="1" {{ @GET.exploitable == '1' ? 'selected' : '' }}>Exploitable Only</option>
+                                <option value="0" {{ @GET.exploitable == '0' ? 'selected' : '' }}>Not Exploitable</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group" style="display: flex; align-items: flex-end;">
+                            <button type="submit" class="apply-filters-btn">Apply Filters</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Vulnerabilities List -->
+            <check if="{{ count(@vulnerabilities) > 0 }}">
+                <repeat group="{{ @vulnerabilities }}" value="{{ @vuln }}">
+                    <div class="vuln-card">
+                        <div class="vuln-header">
+                            <div class="vuln-title">
+                                <h3>{{ @vuln.title }}</h3>
+                                <div class="vuln-cve">{{ @vuln.cve_id }} | Target: {{ @vuln.target_name }}</div>
+                            </div>
+                            <div class="vuln-badges">
+                                <span class="severity-badge severity-{{ strtolower(@vuln.severity) }}">
+                                    {{ @vuln.severity }}
+                                </span>
+                                <check if="{{ @vuln.is_exploitable }}">
+                                    <span class="exploitable-badge">⚠️ EXPLOITABLE</span>
+                                </check>
+                            </div>
+                        </div>
+                        
+                        <div class="vuln-details">
+                            <div class="vuln-detail-item">
+                                <div class="vuln-detail-label">CVSS Score</div>
+                                <div class="vuln-detail-value">
+                                    <set cvss_class="cvss-low" />
+                                    <check if="{{ @vuln.cvss_score >= 9.0 }}">
+                                        <set cvss_class="cvss-critical" />
+                                    </check>
+                                    <check if="{{ @vuln.cvss_score >= 7.0 && @vuln.cvss_score < 9.0 }}">
+                                        <set cvss_class="cvss-high" />
+                                    </check>
+                                    <check if="{{ @vuln.cvss_score >= 4.0 && @vuln.cvss_score < 7.0 }}">
+                                        <set cvss_class="cvss-medium" />
+                                    </check>
+                                    <span class="cvss-score {{ @cvss_class }}">{{ number_format(@vuln.cvss_score, 1) }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="vuln-detail-item">
+                                <div class="vuln-detail-label">Status</div>
+                                <div class="vuln-detail-value">{{ @vuln.status }}</div>
+                            </div>
+                            
+                            <div class="vuln-detail-item">
+                                <div class="vuln-detail-label">First Seen</div>
+                                <div class="vuln-detail-value">{{ date('M d, Y', strtotime(@vuln.first_seen)) }}</div>
+                            </div>
+                            
+                            <div class="vuln-detail-item">
+                                <div class="vuln-detail-label">Last Seen</div>
+                                <div class="vuln-detail-value">{{ date('M d, Y', strtotime(@vuln.last_seen)) }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="vuln-description">
+                            {{ substr(@vuln.description, 0, 200) }}{{ strlen(@vuln.description) > 200 ? '...' : '' }}
+                        </div>
+                        
+                        <div class="vuln-actions">
+                            <a href="/scanner/vulnerabilities/{{ @vuln.id }}" class="action-btn view-details-btn">
+                                View Full Details →
+                            </a>
+                            <button class="action-btn remediation-btn" data-vuln-id="{{ @vuln.id }}" onclick="viewRemediation(this.dataset.vulnId)">
+                                🛠️ Remediation Steps
+                            </button>
+                        </div>
+                    </div>
+                </repeat>
+            </check>
+
+            <!-- Empty State -->
+            <check if="{{ count(@vulnerabilities) == 0 }}">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <h3>No Vulnerabilities Found</h3>
+                    <p>No vulnerabilities match your current filters.</p>
+                    <p>Try adjusting your filter criteria or run a new scan.</p>
+                </div>
+            </check>
+
+        </div>
+    </div>
+
+    <script>
+        function viewRemediation(vulnId) {
+            window.location.href = '/scanner/vulnerabilities/' + vulnId + '#remediation';
+        }
+    </script>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>

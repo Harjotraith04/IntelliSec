@@ -1,0 +1,30 @@
+# IntelliSec Scanner Configuration
+# Copy this file to config/local/scanner.ini and configure your settings
+
+[scanner]
+; Enable or disable the vulnerability scanner
+enabled = true
+
+; Gemini AI Chatbot Configuration
+; Get your API key from: https://makersuite.google.com/app/apikey
+GEMINI_API_KEY = 
+
+; Scanner Settings
+scan_timeout = 3600
+max_concurrent_scans = 3
+default_scan_type = comprehensive
+
+; Report Settings
+report_retention_days = 90
+enable_pdf_reports = true
+enable_html_reports = true
+
+; Notification Settings
+enable_notifications = true
+notify_on_critical = true
+notify_on_high = true
+notify_on_scan_complete = true
+
+; Database Settings
+vulnerability_retention_days = 365
+scan_history_retention_days = 180

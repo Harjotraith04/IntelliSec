@@ -1,0 +1,54 @@
+# Sample Local Configuration for Tirreno
+# Copy this file to: config/local/config.local.ini
+# 
+# This file overrides settings in config/config.ini
+# The installer will create this file automatically if you use it
+
+[globals]
+
+# Site URL - Change this to your domain in production
+SITE=http://localhost
+
+# Database Connection String
+# Format: postgres://username:password@host:port/database
+# Replace these values with your actual database credentials:
+#   - tirreno_user: your PostgreSQL username
+#   - SecurePassword123!: your PostgreSQL password
+#   - localhost: database host (use 'localhost' for local development)
+#   - 5432: PostgreSQL port (default is 5432)
+#   - tirreno: database name
+DATABASE_URL=postgres://tirreno_user:SecurePassword123!@localhost:5432/tirreno
+
+# Security Salt/Pepper - IMPORTANT: Change this to a random string
+# You can generate one using: 
+#   PowerShell: -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | % {[char]$_})
+PEPPER=CHANGE_THIS_TO_RANDOM_32_CHARS_!!
+
+# Admin Email (optional) - Used for system notifications
+# ADMIN_EMAIL=admin@yourdomain.com
+
+# Debug Mode - Set to 0 in production
+# DEBUG=0
+
+# Force HTTPS - Set to true in production
+# FORCE_HTTPS=true
+
+# Email Settings (optional - for notifications)
+# SEND_EMAIL=1
+# SMTP_DEBUG=0
+# SMTP_HOST=smtp.gmail.com
+# SMTP_PORT=587
+# SMTP_USER=your-email@gmail.com
+# SMTP_PASSWORD=your-app-password
+# SMTP_FROM=noreply@yourdomain.com
+# SMTP_FROM_NAME=Tirreno Security
+
+# Password Reset Settings
+# ALLOW_FORGOT_PASSWORD=true
+
+# Session Settings
+# KEEP_SESSION_IN_DB=1
+
+# Logging
+# LOGS=assets/logs/
+# LOG_FILE=error.log

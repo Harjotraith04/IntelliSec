@@ -1,0 +1,154 @@
+<include href="templates/parts/header.html" />
+
+<div id="wrap">
+    <include href="templates/parts/leftMenu.html" />
+    
+    <div class="main">
+        <h3 class="title">
+            <svg width="24" height="24" fill="none" stroke="#00ff88" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+            Scan Tools Integration
+        </h3>
+
+        <check if="{{ @scan_result }}">
+            <!-- Scan Results -->
+            <div class="card" style="margin-bottom: 2rem; background: #1a1a2e; border: 2px solid #00ff88;">
+                <div class="card-content">
+                    <h4 style="color: #00ff88; margin-bottom: 1rem;">✅ Scan Completed!</h4>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <p><strong>Tool:</strong> {{ @scan_result.tool }}</p>
+                        <p><strong>Target:</strong> {{ @scan_result.target }}</p>
+                        <p><strong>Duration:</strong> {{ @scan_result.duration }}</p>
+                        <p><strong>Vulnerabilities Found:</strong> <span style="color: #fb6e88;">{{ count(@scan_result.vulnerabilities) }}</span></p>
+                    </div>
+
+                    <h5 style="color: #8180a0; margin-bottom: 0.5rem;">Commands Generated:</h5>
+                    <pre style="background: #0f0f1e; padding: 1rem; border-radius: 8px; overflow-x: auto; color: #00ff88; border: 1px solid #2a2a40;">{{ implode('\n', @scan_result.commands) }}</pre>
+
+                    <h5 style="color: #8180a0; margin-top: 1.5rem; margin-bottom: 0.5rem;">Vulnerabilities Discovered:</h5>
+                    <check if="{{ count(@scan_result.vulnerabilities) > 0 }}">
+                        <repeat group="{{ @scan_result.vulnerabilities }}" value="{{ @vuln }}">
+                            <div style="background: #2a2a40; padding: 1rem; margin-bottom: 0.5rem; border-radius: 6px; border-left: 4px solid {{ @vuln.severity == 'Critical' ? '#fb6e88' : (@vuln.severity == 'High' ? '#f5b944' : (@vuln.severity == 'Medium' ? '#3e9cff' : '#8180a0')) }};">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div>
+                                        <h6 style="margin: 0; color: #fff;">{{ @vuln.title }}</h6>
+                                        <p style="margin: 0.5rem 0; color: #8180a0;">{{ @vuln.description }}</p>
+                                        <check if="{{ @vuln.cve }}">
+                                            <span style="color: #3e9cff;">{{ @vuln.cve }}</span>
+                                        </check>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <span style="padding: 0.25rem 0.75rem; border-radius: 4px; background: {{ @vuln.severity == 'Critical' ? '#fb6e88' : (@vuln.severity == 'High' ? '#f5b944' : (@vuln.severity == 'Medium' ? '#3e9cff' : '#8180a0')) }}; color: #000; font-weight: bold; font-size: 0.875rem;">{{ @vuln.severity }}</span>
+                                        <p style="margin: 0.5rem 0 0 0; color: #00ff88; font-weight: bold;">CVSS: {{ @vuln.cvss }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </repeat>
+                    <true>
+                        <p style="color: #00ff88;">✓ No vulnerabilities found!</p>
+                    </true>
+                    </check>
+                </div>
+            </div>
+        </check>
+
+        <!-- Launch New Scan -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-content">
+                <h4 style="color: #00ff88; margin-bottom: 1rem;">Launch New Scan</h4>
+                
+                <form method="POST" action="/scanner/scan-tools/launch">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; color: #8180a0; margin-bottom: 0.5rem;">Target (URL or IP)</label>
+                        <input type="text" name="target" placeholder="https://example.com or 192.168.1.100" required
+                               style="width: 100%; padding: 0.75rem; background: #2a2a40; border: 1px solid #3a3a50; border-radius: 6px; color: #fff;">
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #8180a0; margin-bottom: 0.5rem;">Select Tool</label>
+                        <select name="tool" required
+                                style="width: 100%; padding: 0.75rem; background: #2a2a40; border: 1px solid #3a3a50; border-radius: 6px; color: #fff;">
+                            <option value="">-- Choose a tool --</option>
+                            <repeat group="{{ @available_tools }}" value="{{ @tool }}">
+                                <option value="{{ @tool.name }}">{{ @tool.icon }} {{ @tool.name }} - {{ @tool.description }}</option>
+                            </repeat>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="button is-primary" style="background: #00ff88; color: #000; padding: 0.75rem 2rem; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                        🚀 Launch Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Available Tools -->
+        <h4 style="color: #8180a0; margin-bottom: 1rem;">📦 Available Tools</h4>
+        <div class="columns" style="margin-bottom: 2rem;">
+            <repeat group="{{ @available_tools }}" value="{{ @tool }}">
+                <div class="column" style="flex: 0 0 calc(33.333% - 1rem); margin: 0.5rem;">
+                    <div class="card" style="height: 100%;">
+                        <div class="card-content">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">{{ @tool.icon }}</div>
+                            <h5 style="color: #fff; margin-bottom: 0.5rem;">{{ @tool.name }}</h5>
+                            <p style="color: #8180a0; font-size: 0.875rem; margin-bottom: 0.5rem;">{{ @tool.description }}</p>
+                            <span style="background: #3e9cff; color: #000; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">{{ @tool.category }}</span>
+                        </div>
+                    </div>
+                </div>
+            </repeat>
+        </div>
+
+        <!-- Scan Templates -->
+        <h4 style="color: #8180a0; margin-bottom: 1rem;">⚡ Quick Scan Templates</h4>
+        <repeat group="{{ @scan_templates }}" value="{{ @template }}">
+            <div class="card" style="margin-bottom: 1rem;">
+                <div class="card-content">
+                    <h5 style="color: #00ff88; margin-bottom: 0.5rem;">{{ @template.name }}</h5>
+                    <p style="color: #fff; margin-bottom: 0.5rem;">{{ @template.description }}</p>
+                    <p style="color: #8180a0; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                        <strong>Tools:</strong> {{ implode(', ', @template.tools) }}
+                    </p>
+                    <p style="color: #8180a0; font-size: 0.875rem;">
+                        <strong>Duration:</strong> {{ @template.duration }}
+                    </p>
+                </div>
+            </div>
+        </repeat>
+
+        <!-- Integration Guide -->
+        <div class="card" style="margin-top: 2rem; background: #2a2a40;">
+            <div class="card-content">
+                <h4 style="color: #00ff88; margin-bottom: 1rem;">📚 Integration Guide</h4>
+                <p style="color: #8180a0; margin-bottom: 1rem;">
+                    This scanner integrates with industry-standard security tools. The commands shown are for reference and demonstration purposes.
+                </p>
+                
+                <h5 style="color: #fff; margin-top: 1rem;">Tool Installation:</h5>
+                <pre style="background: #0f0f1e; padding: 1rem; border-radius: 6px; overflow-x: auto;">
+# Install Nmap
+sudo apt install nmap
+
+# Install Nikto
+sudo apt install nikto
+
+# Install Nuclei
+go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+# Install OpenVAS
+sudo apt install openvas
+
+# Install SQLMap
+sudo apt install sqlmap
+
+# Install OWASP ZAP
+wget https://github.com/zaproxy/zaproxy/releases/download/v2.14.0/ZAP_2.14.0_Linux.tar.gz
+                </pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<include href="templates/parts/footer.html" />

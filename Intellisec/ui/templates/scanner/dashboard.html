@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <h3 class="title">
+                <svg width="24" height="24" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+                </svg>
+                Vulnerability Scanner Dashboard
+            </h3>
+
+            <!-- Risk Score Card -->
+            <div class="columns">
+                <div class="column">
+                    <div class="card">
+                        <div class="card-content">
+                            <h4 style="color: #8180a0; margin-bottom: 1rem;">Overall Risk Score</h4>
+                            <div style="text-align: center;">
+                                <h1 style="font-size: 3.5rem; color: {{ @risk_score >= 75 ? '#fb6e88' : (@risk_score >= 50 ? '#f5b944' : '#01ee99') }}; margin: 0;">
+                                    {{ @risk_score }}
+                                </h1>
+                                <p style="color: #8180a0; margin-top: 0.5rem;">
+                                    {{ @risk_score >= 75 ? 'Critical Risk' : (@risk_score >= 50 ? 'High Risk' : (@risk_score >= 25 ? 'Medium Risk' : 'Low Risk')) }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tiles -->
+            <table class="table-tile">
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Total Vulnerabilities</div>
+                                    <h2 class="title" style="color: #00ff88; font-size: 2rem;">
+                                        {{ @stats.total_vulnerabilities }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Critical</div>
+                                    <h2 class="title" style="color: #fb6e88; font-size: 2rem;">
+                                        {{ @stats.critical_count }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">High</div>
+                                    <h2 class="title" style="color: #f5b944; font-size: 2rem;">
+                                        {{ @stats.high_count }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Active Scans</div>
+                                    <h2 class="title" style="color: #3e9cff; font-size: 2rem;">
+                                        {{ @stats.active_scans }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Critical</div>
+                                    <h2 class="title high" style="font-size: 2rem;">
+                                        {{ @vuln_stats[0]['critical_count'] ?? 0 }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">High Severity</div>
+                                    <h2 class="title medium" style="font-size: 2rem;">
+                                        {{ @vuln_stats[0]['high_count'] ?? 0 }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Exploitable</div>
+                                    <h2 class="title high" style="font-size: 2rem;">
+                                        {{ @vuln_stats[0]['exploitable_count'] ?? 0 }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Total Scans</div>
+                                    <h2 class="title" style="color: #00ff88; font-size: 2rem;">
+                                        {{ @scan_stats[0]['total_scans'] ?? 0 }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Running Scans</div>
+                                    <h2 class="title" style="color: #7ad7bb; font-size: 2rem;">
+                                        {{ @scan_stats[0]['running_scans'] ?? 0 }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Scan Targets</div>
+                                    <h2 class="title" style="color: #00ff88; font-size: 2rem;">
+                                        {{ count(@targets) }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="table-card">
+                                <div class="tile-padding">
+                                    <div class="subtitle" style="color: #8180a0;">Avg CVSS Score</div>
+                                    <h2 class="title medium" style="font-size: 2rem;">
+                                        {{ round(@vuln_stats[0]['avg_cvss_score'] ?? 0, 1) }}
+                                    </h2>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Quick Actions -->
+            <div class="columns">
+                <div class="column">
+                    <div class="card">
+                        <div class="card-header-title">Quick Actions</div>
+                        <div class="card-content">
+                            <a href="/scanner/scans/launch" class="button is-primary" style="margin-right: 1rem;">
+                                Launch New Scan
+                            </a>
+                            <a href="/scanner/vulnerabilities" class="button is-warning">
+                                View All Vulnerabilities
+                            </a>
+                            <a href="/scanner/targets" class="button" style="margin-left: 1rem;">
+                                Manage Targets
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Vulnerabilities -->
+            <div class="columns">
+                <div class="column">
+                    <div class="card-table">
+                        <div class="card-header-title">Top 10 Critical Vulnerabilities</div>
+                        <div class="content">
+                            <check if="{{ count(@top_vulnerabilities) > 0 }}">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Severity</th>
+                                            <th>Title</th>
+                                            <th>CVSS</th>
+                                            <th>Target</th>
+                                            <th>CVE</th>
+                                            <th>Exploitable</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <repeat group="{{ @top_vulnerabilities }}" value="{{ @vuln }}">
+                                            <tr>
+                                                <td>
+                                                    <span class="tag title {{ strtolower(@vuln.severity) }}">
+                                                        {{ strtoupper(@vuln.severity) }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a href="/scanner/vulnerabilities/{{ @vuln.id }}">
+                                                        {{ @vuln.title }}
+                                                    </a>
+                                                </td>
+                                                <td><strong>{{ @vuln.cvss_score }}</strong></td>
+                                                <td>{{ @vuln.target_name }}</td>
+                                                <td>{{ @vuln.cve_id ?? 'N/A' }}</td>
+                                                <td>
+                                                    <check if="{{ @vuln.has_public_exploit }}">
+                                                        <span style="color: #fb6e88;">⚠ Yes</span>
+                                                    </check>
+                                                    <check if="{{ !@vuln.has_public_exploit }}">
+                                                        <span style="color: #8180a0;">No</span>
+                                                    </check>
+                                                </td>
+                                            </tr>
+                                        </repeat>
+                                    </tbody>
+                                </table>
+                            </check>
+                            <check if="{{ count(@top_vulnerabilities) == 0 }}">
+                                <p style="text-align: center; color: #8180a0; padding: 2rem;">
+                                    No vulnerabilities found. Launch a scan to discover security issues.
+                                </p>
+                            </check>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Scans -->
+            <div class="columns">
+                <div class="column">
+                    <div class="card-table">
+                        <div class="card-header-title">Recent Scans</div>
+                        <div class="content">
+                            <check if="{{ count(@recent_scans) > 0 }}">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Scan Name</th>
+                                            <th>Target</th>
+                                            <th>Status</th>
+                                            <th>Progress</th>
+                                            <th>Vulnerabilities</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <repeat group="{{ @recent_scans }}" value="{{ @scan }}">
+                                            <tr>
+                                                <td>
+                                                    <a href="/scanner/scans/{{ @scan.id }}">
+                                                        {{ @scan.scan_name }}
+                                                    </a>
+                                                </td>
+                                                <td>{{ @scan.target_name }}</td>
+                                                <td>
+                                                    <span style="color: {{ @scan.status == 'completed' ? '#01ee99' : (@scan.status == 'running' ? '#7ad7bb' : '#8180a0') }};">
+                                                        {{ ucfirst(@scan.status) }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ @scan.progress }}%</td>
+                                                <td>{{ @scan.vulnerabilities_found ?? 0 }}</td>
+                                                <td>{{ date('Y-m-d H:i', strtotime(@scan.completed_at ?? @scan.started_at)) }}</td>
+                                            </tr>
+                                        </repeat>
+                                    </tbody>
+                                </table>
+                            </check>
+                            <check if="{{ count(@recent_scans) == 0 }}">
+                                <p style="text-align: center; color: #8180a0; padding: 2rem;">
+                                    No scans yet. <a href="/scanner/scans/launch">Launch your first scan</a>
+                                </p>
+                            </check>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>

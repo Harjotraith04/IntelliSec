@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .launch-scan-btn {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .launch-scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
+        }
+        
+        .scan-card {
+            background: #1a1928;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .scan-card:hover {
+            border-color: #00ff88;
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.1);
+        }
+        
+        .scan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .scan-info h3 {
+            color: #00ff88;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .scan-target {
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .scan-status {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-completed {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid #00ff88;
+        }
+        
+        .status-running {
+            background: rgba(0, 174, 255, 0.2);
+            color: #00aeff;
+            border: 1px solid #00aeff;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-failed {
+            background: rgba(251, 110, 136, 0.2);
+            color: #fb6e88;
+            border: 1px solid #fb6e88;
+        }
+        
+        .status-queued {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .scan-progress {
+            margin-bottom: 1rem;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #131220;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88 0%, #00cc6a 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .scan-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .scan-detail-item {
+            background: #131220;
+            padding: 0.75rem;
+            border-radius: 6px;
+        }
+        
+        .scan-detail-label {
+            color: #8180a0;
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .scan-detail-value {
+            color: #d7e6e1;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .scan-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .view-results-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+        
+        .view-results-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 255, 136, 0.3);
+        }
+        
+        .cancel-btn {
+            background: transparent;
+            border: 1px solid #fb6e88;
+            color: #fb6e88;
+        }
+        
+        .cancel-btn:hover {
+            background: rgba(251, 110, 136, 0.1);
+        }
+        
+        .tools-list {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        
+        .tool-badge {
+            padding: 0.25rem 0.75rem;
+            background: #2b2a3d;
+            border: 1px solid #36354f;
+            border-radius: 4px;
+            color: #8180a0;
+            font-size: 0.8rem;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a1928 0%, #2b2a3d 100%);
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #8180a0;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <div class="page-header">
+                <h3 class="title">
+                    <svg width="24" height="24" fill="none" stroke="#00ff88" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    Security Scans
+                </h3>
+                <a href="/scanner/scans/launch" class="launch-scan-btn">
+                    🚀 Launch New Scan
+                </a>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value">{{ @scan_stats.total ?? 0 }}</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #00aeff;">{{ @scan_stats.running ?? 0 }}</div>
+                    <div class="stat-label">Running</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ffd700;">{{ @scan_stats.queued ?? 0 }}</div>
+                    <div class="stat-label">Queued</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ @scan_stats.completed ?? 0 }}</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+
+            <!-- Scans List -->
+            <check if="{{ count(@scans) > 0 }}">
+                <repeat group="{{ @scans }}" value="{{ @scan }}">
+                    <div class="scan-card">
+                        <div class="scan-header">
+                            <div class="scan-info">
+                                <h3>Scan #{{ @scan.id }} - {{ @scan.scan_type }}</h3>
+                                <div class="scan-target">
+                                    Target: <strong>{{ @scan.target_name }}</strong> ({{ @scan.target_type }})
+                                </div>
+                            </div>
+                            <div class="scan-status">
+                                <span class="status-badge status-{{ strtolower(str_replace(' ', '-', @scan.status)) }}">
+                                    {{ @scan.status }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Bar (for running scans) -->
+                        <check if="{{ @scan.status == 'Running' }}">
+                            <div class="scan-progress">
+                                <div class="progress-header">
+                                    <span>Progress</span>
+                                    <span>{{ @scan.progress ?? 0 }}%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: {{ @scan.progress ?? 0 }}%"></div>
+                                </div>
+                            </div>
+                        </check>
+                        
+                        <div class="scan-details">
+                            <div class="scan-detail-item">
+                                <div class="scan-detail-label">Vulnerabilities Found</div>
+                                <div class="scan-detail-value">
+                                    <span style="color: #fb6e88;">{{ @scan.critical_count ?? 0 }}</span> /
+                                    <span style="color: #ffa500;">{{ @scan.high_count ?? 0 }}</span> /
+                                    <span style="color: #ffd700;">{{ @scan.medium_count ?? 0 }}</span> /
+                                    <span style="color: #00ff88;">{{ @scan.low_count ?? 0 }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="scan-detail-item">
+                                <div class="scan-detail-label">Started</div>
+                                <div class="scan-detail-value">{{ date('M d, H:i', strtotime(@scan.started_at)) }}</div>
+                            </div>
+                            
+                            <check if="{{ @scan.completed_at }}">
+                                <div class="scan-detail-item">
+                                    <div class="scan-detail-label">Completed</div>
+                                    <div class="scan-detail-value">{{ date('M d, H:i', strtotime(@scan.completed_at)) }}</div>
+                                </div>
+                                
+                                <div class="scan-detail-item">
+                                    <div class="scan-detail-label">Duration</div>
+                                    <div class="scan-detail-value">
+                                        {{ gmdate('H:i:s', strtotime(@scan.completed_at) - strtotime(@scan.started_at)) }}
+                                    </div>
+                                </div>
+                            </check>
+                        </div>
+                        
+                        <!-- Tools Used -->
+                        <check if="{{ @scan.tools }}">
+                            <div class="scan-detail-label">Tools Used:</div>
+                            <div class="tools-list">
+                                <repeat group="{{ explode(',', @scan.tools) }}" value="{{ @tool }}">
+                                    <span class="tool-badge">{{ trim(@tool) }}</span>
+                                </repeat>
+                            </div>
+                        </check>
+                        
+                        <div class="scan-actions" style="margin-top: 1rem;">
+                            <check if="{{ @scan.status == 'Completed' }}">
+                                <a href="/scanner/scans/{{ @scan.id }}" class="action-btn view-results-btn">
+                                    View Results →
+                                </a>
+                            </check>
+                            
+                            <check if="{{ @scan.status == 'Running' || @scan.status == 'Queued' }}">
+                                <button class="action-btn cancel-btn" data-scan-id="{{ @scan.id }}" onclick="cancelScan(this.dataset.scanId)">
+                                    ✕ Cancel Scan
+                                </button>
+                            </check>
+                            
+                            <check if="{{ @scan.status == 'Completed' }}">
+                                <button class="action-btn cancel-btn" data-scan-id="{{ @scan.id }}" onclick="deleteScan(this.dataset.scanId)">
+                                    🗑️ Delete
+                                </button>
+                            </check>
+                        </div>
+                    </div>
+                </repeat>
+            </check>
+
+            <!-- Empty State -->
+            <check if="{{ count(@scans) == 0 }}">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <h3>No Scans Yet</h3>
+                    <p>Launch your first security scan to discover vulnerabilities.</p>
+                    <a href="/scanner/scans/launch" class="launch-scan-btn" style="margin-top: 1rem;">
+                        🚀 Launch New Scan
+                    </a>
+                </div>
+            </check>
+
+        </div>
+    </div>
+
+    <script>
+        function cancelScan(scanId) {
+            if (confirm('Are you sure you want to cancel this scan?')) {
+                fetch('/scanner/scans/' + scanId + '/cancel', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to cancel scan: ' + (data.error || 'Unknown error'));
+                    }
+                });
+            }
+        }
+        
+        function deleteScan(scanId) {
+            if (confirm('Are you sure you want to delete this scan?')) {
+                fetch('/scanner/scans/' + scanId + '/delete', {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to delete scan: ' + (data.error || 'Unknown error'));
+                    }
+                });
+            }
+        }
+        
+        // Auto-refresh running scans every 5 seconds
+        <check if="{{ @has_running_scans }}">
+        setInterval(function() {
+            location.reload();
+        }, 5000);
+        </check>
+    </script>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>

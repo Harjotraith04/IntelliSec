@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <h3 class="title">
+                <svg width="24" height="24" fill="none" stroke="#00ff88" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                </svg>
+                Scan Targets
+            </h3>
+
+            <div class="columns">
+                <div class="column">
+                    <a href="/scanner/targets/add" class="button is-primary">Add New Target</a>
+                    <a href="/scanner/scans/launch" class="button is-warning" style="margin-left: 1rem;">Launch Scan</a>
+                </div>
+            </div>
+
+            <!-- Targets Table -->
+            <div class="columns">
+                <div class="column">
+                    <div class="card-table">
+                        <div class="card-header-title">All Scan Targets</div>
+                        <div class="content">
+                            <check if="{{ count(@targets) > 0 }}">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Type</th>
+                                            <th>Target</th>
+                                            <th>Priority</th>
+                                            <th>Vulnerabilities</th>
+                                            <th>Last Scan</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <repeat group="{{ @targets }}" value="{{ @target }}">
+                                            <tr>
+                                                <td>
+                                                    <a href="/scanner/targets/{{ @target.id }}">
+                                                        <strong>{{ @target.name }}</strong>
+                                                    </a>
+                                                </td>
+                                                <td>{{ strtoupper(@target.target_type) }}</td>
+                                                <td><code>{{ @target.target_value }}</code></td>
+                                                <td>
+                                                    <span class="tag title {{ strtolower(@target.priority) }}">
+                                                        {{ strtoupper(@target.priority) }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <check if="{{ @target.critical_count > 0 }}">
+                                                        <span class="title high">{{ @target.critical_count }} Critical</span>
+                                                    </check>
+                                                    <check if="{{ @target.high_count > 0 }}">
+                                                        <span class="title medium">{{ @target.high_count }} High</span>
+                                                    </check>
+                                                    <check if="{{ @target.total_vulnerabilities == 0 }}">
+                                                        <span style="color: #01ee99;">Clean</span>
+                                                    </check>
+                                                </td>
+                                                <td>
+                                                    {{ @target.last_scan_date ? date('Y-m-d H:i', strtotime(@target.last_scan_date)) : 'Never' }}
+                                                </td>
+                                                <td>
+                                                    <check if="{{ @target.is_active }}">
+                                                        <span style="color: #01ee99;">●</span> Active
+                                                    </check>
+                                                    <check if="{{ !@target.is_active }}">
+                                                        <span style="color: #8180a0;">○</span> Inactive
+                                                    </check>
+                                                </td>
+                                                <td>
+                                                    <a href="/scanner/targets/{{ @target.id }}" class="button is-small">View</a>
+                                                </td>
+                                            </tr>
+                                        </repeat>
+                                    </tbody>
+                                </table>
+                            </check>
+                            <check if="{{ count(@targets) == 0 }}">
+                                <p style="text-align: center; color: #8180a0; padding: 2rem;">
+                                    No scan targets configured. <a href="/scanner/targets/add">Add your first target</a>
+                                </p>
+                            </check>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>

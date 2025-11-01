@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+    <style>
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 200px);
+            background: #1a1928;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #1a1928 0%, #2b2a3d 100%);
+            padding: 1.5rem;
+            border-bottom: 2px solid #00ff88;
+        }
+        
+        .chat-header h3 {
+            margin: 0;
+            color: #00ff88;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-user {
+            justify-content: flex-end;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .message-user .message-avatar {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+        
+        .message-assistant .message-avatar {
+            background: linear-gradient(135deg, #7ad7bb 0%, #01ee99 100%);
+            color: #000;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+        
+        .message-user .message-content {
+            background: #2b2a3d;
+            border: 1px solid #00ff88;
+            color: #d7e6e1;
+        }
+        
+        .message-assistant .message-content {
+            background: #212032;
+            border: 1px solid #36354f;
+            color: #d7e6e1;
+        }
+        
+        .message-content code {
+            background: #131220;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #00ff88;
+        }
+        
+        .message-content pre {
+            background: #131220;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+        
+        .message-content h2, .message-content h3 {
+            color: #00ff88;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .message-content ul, .message-content ol {
+            margin: 0.5rem 0;
+            padding-left: 1.5rem;
+        }
+        
+        .message-content strong {
+            color: #00ff88;
+        }
+        
+        .chat-input-area {
+            padding: 1.5rem;
+            background: #212032;
+            border-top: 1px solid #2b2a3d;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            background: #131220;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            color: #d7e6e1;
+            font-size: 1rem;
+            resize: none;
+            min-height: 60px;
+            max-height: 150px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.1);
+        }
+        
+        .chat-send-btn {
+            padding: 0 2rem;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.4);
+        }
+        
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 1rem;
+            color: #8180a0;
+            font-style: italic;
+        }
+        
+        .typing-indicator.active {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .quick-action-btn {
+            padding: 0.5rem 1rem;
+            background: #2b2a3d;
+            border: 1px solid #36354f;
+            border-radius: 20px;
+            color: #8180a0;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-action-btn:hover {
+            background: #36354f;
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+        
+        .context-info {
+            background: #131220;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid #00ff88;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .clear-chat-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #fb6e88;
+            color: #fb6e88;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .clear-chat-btn:hover {
+            background: #fb6e88;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <h3 class="title">
+                <svg width="24" height="24" fill="none" stroke="#00ff88" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                AI Security Assistant
+            </h3>
+
+            <div class="context-info">
+                <strong>🤖 Powered by Google Gemini AI</strong><br>
+                Ask me anything about your vulnerabilities, security best practices, remediation steps, or CVSS scores.
+                I have access to your current scan results and can provide contextual security guidance.
+            </div>
+
+            <div class="columns">
+                <div class="column">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h3>
+                                    🛡️ IntelliSec AI Assistant
+                                </h3>
+                                <button class="clear-chat-btn" onclick="clearChatHistory()">Clear History</button>
+                            </div>
+                            <p style="margin: 0.5rem 0 0 0; color: #8180a0; font-size: 0.9rem;">
+                                Real-time security analysis with context-aware AI
+                            </p>
+                        </div>
+                        
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Load existing chat history -->
+                            <check if="{{ count(@chat_history) > 0 }}">
+                                <repeat group="{{ @chat_history }}" value="{{ @msg }}">
+                                    <div class="message message-{{ @msg.role }}">
+                                        <check if="{{ @msg.role == 'assistant' }}">
+                                            <div class="message-avatar">AI</div>
+                                        </check>
+                                        <div class="message-content" id="msg-{{ @msg.id }}">
+                                            <script>
+                                                document.getElementById('msg-{{ @msg.id }}').innerHTML = marked.parse('{{ addslashes(@msg.message) }}');
+                                            </script>
+                                        </div>
+                                        <check if="{{ @msg.role == 'user' }}">
+                                            <div class="message-avatar">YOU</div>
+                                        </check>
+                                    </div>
+                                </repeat>
+                            </check>
+                            
+                            <!-- Welcome message if no history -->
+                            <check if="{{ count(@chat_history) == 0 }}">
+                                <div class="message message-assistant">
+                                    <div class="message-avatar">AI</div>
+                                    <div class="message-content">
+                                        <h3>👋 Hello! I'm your AI Security Assistant</h3>
+                                        <p>I can help you with:</p>
+                                        <ul>
+                                            <li>Analyzing vulnerabilities in your scans</li>
+                                            <li>Providing remediation guidance</li>
+                                            <li>Explaining CVSS scores and risk levels</li>
+                                            <li>Security best practices</li>
+                                            <li>Prioritizing fixes</li>
+                                        </ul>
+                                        <p>What would you like to know about your security posture?</p>
+                                    </div>
+                                </div>
+                            </check>
+                            
+                            <div class="typing-indicator" id="typingIndicator">
+                                <div class="message-avatar">AI</div>
+                                <div class="message-content">
+                                    <div class="typing-dots">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-area">
+                            <div class="quick-actions">
+                                <button class="quick-action-btn" onclick="sendQuickMessage('What are my critical vulnerabilities?')">
+                                    🔴 Critical Vulnerabilities
+                                </button>
+                                <button class="quick-action-btn" onclick="sendQuickMessage('How do I fix SQL injection?')">
+                                    🛠️ SQL Injection Fix
+                                </button>
+                                <button class="quick-action-btn" onclick="sendQuickMessage('Explain CVSS scoring')">
+                                    📊 CVSS Explanation
+                                </button>
+                                <button class="quick-action-btn" onclick="sendQuickMessage('What should I prioritize?')">
+                                    🎯 Prioritization Help
+                                </button>
+                            </div>
+                            
+                            <div class="chat-input-wrapper">
+                                <textarea 
+                                    id="chatInput" 
+                                    class="chat-input" 
+                                    placeholder="Ask me anything about security vulnerabilities, remediation, or best practices..."
+                                    onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }"
+                                ></textarea>
+                                <button class="chat-send-btn" onclick="sendMessage()" id="sendBtn">
+                                    Send →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to UI
+            addMessageToUI('user', message);
+            input.value = '';
+            
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Send to backend
+            fetch('/scanner/chatbot/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'message=' + encodeURIComponent(message)
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide typing indicator
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('sendBtn').disabled = false;
+                
+                if (data.success) {
+                    addMessageToUI('assistant', data.response);
+                } else {
+                    addMessageToUI('assistant', '❌ Error: ' + (data.error || 'Failed to get response'));
+                }
+            })
+            .catch(error => {
+                document.getElementById('typingIndicator').classList.remove('active');
+                document.getElementById('sendBtn').disabled = false;
+                addMessageToUI('assistant', '❌ Network error: ' + error.message);
+            });
+        }
+        
+        function addMessageToUI(role, content) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message message-' + role;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = role === 'user' ? 'YOU' : 'AI';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = marked.parse(content);
+            
+            if (role === 'user') {
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(avatar);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(contentDiv);
+            }
+            
+            messagesDiv.insertBefore(messageDiv, document.getElementById('typingIndicator'));
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function sendQuickMessage(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+        
+        function clearChatHistory() {
+            if (!confirm('Are you sure you want to clear your chat history?')) return;
+            
+            fetch('/scanner/chatbot/clear', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+        
+        // Auto-scroll to bottom on load
+        window.addEventListener('load', function() {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+    </script>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>

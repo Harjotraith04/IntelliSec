@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ @page_title }} | IntelliSec</title>
+    <include href="templates/parts/headerAdmin.html" />
+    <style>
+        .attack-path-card {
+            background: #1a1928;
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .attack-path-card:hover {
+            border-color: #fb6e88;
+            box-shadow: 0 4px 12px rgba(251, 110, 136, 0.2);
+        }
+        
+        .path-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .path-title h3 {
+            color: #fb6e88;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.3rem;
+        }
+        
+        .path-description {
+            color: #8180a0;
+            line-height: 1.6;
+        }
+        
+        .path-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .severity-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .severity-critical {
+            background: rgba(251, 110, 136, 0.2);
+            color: #fb6e88;
+            border: 1px solid #fb6e88;
+        }
+        
+        .exploitability-badge {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+            border: 1px solid #ffa500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        
+        .path-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .path-stat-item {
+            background: #131220;
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .path-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 0.25rem;
+        }
+        
+        .path-stat-label {
+            color: #8180a0;
+            font-size: 0.85rem;
+        }
+        
+        .exploitation-chain {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .chain-title {
+            color: #00ff88;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .chain-step {
+            position: relative;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #131220 0%, #1a1928 100%);
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .chain-step::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(180deg, #00ff88 0%, #fb6e88 100%);
+        }
+        
+        .chain-step:last-child::before {
+            background: linear-gradient(180deg, #00ff88 0%, #fb6e88 50%);
+            height: 50%;
+        }
+        
+        .step-number {
+            position: absolute;
+            left: -2.5rem;
+            top: 1.5rem;
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .step-title {
+            color: #00ff88;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .step-type {
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .vuln-badge {
+            padding: 0.25rem 0.75rem;
+            background: rgba(251, 110, 136, 0.2);
+            border: 1px solid #fb6e88;
+            border-radius: 4px;
+            color: #fb6e88;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .step-description {
+            color: #d7e6e1;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .step-technical {
+            background: #0a0914;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #00ff88;
+            margin-top: 1rem;
+        }
+        
+        .technical-label {
+            color: #8180a0;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+        
+        .technical-content {
+            color: #d7e6e1;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+        
+        .impact-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(251, 110, 136, 0.1);
+            border-radius: 6px;
+        }
+        
+        .impact-icon {
+            color: #fb6e88;
+            font-size: 1.2rem;
+        }
+        
+        .impact-text {
+            color: #fb6e88;
+            font-weight: bold;
+        }
+        
+        .mitigation-section {
+            background: #0a0914;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 3px solid #00ff88;
+            margin-top: 1.5rem;
+        }
+        
+        .mitigation-title {
+            color: #00ff88;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .mitigation-steps {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .mitigation-steps li {
+            color: #d7e6e1;
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .mitigation-steps li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .path-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .action-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .primary-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #000;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 255, 136, 0.3);
+        }
+        
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+        
+        .secondary-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a1928 0%, #2b2a3d 100%);
+            border: 1px solid #2b2a3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fb6e88;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #8180a0;
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #8180a0;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrap">
+        <include href="templates/parts/leftMenu.html" />
+        
+        <div class="main">
+            <h3 class="title">
+                <svg width="24" height="24" fill="none" stroke="#fb6e88" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                Attack Path Analysis
+            </h3>
+
+            <!-- Statistics -->
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <div class="stat-value">{{ count(@attack_paths) }}</div>
+                    <div class="stat-label">Attack Paths</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #fb6e88;">
+                        {{ @stats.critical ?? 0 }}
+                    </div>
+                    <div class="stat-label">Critical Paths</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ffa500;">
+                        {{ @stats.exploitable ?? 0 }}
+                    </div>
+                    <div class="stat-label">Easily Exploitable</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #00ff88;">
+                        {{ @stats.avg_steps ?? 0 }}
+                    </div>
+                    <div class="stat-label">Avg Steps to Compromise</div>
+                </div>
+            </div>
+
+            <!-- Attack Paths List -->
+            <check if="{{ count(@attack_paths) > 0 }}">
+                <repeat group="{{ @attack_paths }}" value="{{ @path }}">
+                    <div class="attack-path-card">
+                        <div class="path-header">
+                            <div class="path-title">
+                                <h3>⚔️ {{ @path.name }}</h3>
+                                <p class="path-description">{{ @path.description }}</p>
+                            </div>
+                            <div class="path-badges">
+                                <span class="severity-badge severity-{{ strtolower(@path.severity) }}">
+                                    {{ @path.severity }}
+                                </span>
+                                <span class="exploitability-badge">
+                                    {{ @path.exploitability }} Exploitability
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Path Statistics -->
+                        <div class="path-stats">
+                            <div class="path-stat-item">
+                                <div class="path-stat-value">{{ @path.step_count ?? 0 }}</div>
+                                <div class="path-stat-label">Steps</div>
+                            </div>
+                            <div class="path-stat-item">
+                                <div class="path-stat-value">{{ @path.vuln_count ?? 0 }}</div>
+                                <div class="path-stat-label">Vulnerabilities</div>
+                            </div>
+                            <div class="path-stat-item">
+                                <div class="path-stat-value">{{ @path.estimated_time ?? 'N/A' }}</div>
+                                <div class="path-stat-label">Est. Time</div>
+                            </div>
+                            <div class="path-stat-item">
+                                <div class="path-stat-value" style="color: #fb6e88;">{{ @path.risk_score ?? 0 }}</div>
+                                <div class="path-stat-label">Risk Score</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Exploitation Chain -->
+                        <div class="exploitation-chain">
+                            <div class="chain-title">🎯 Exploitation Chain</div>
+                            
+                            <check if="{{ @path.steps }}">
+                                <repeat group="{{ @path.steps }}" value="{{ @step }}" counter="{{ @stepNum }}">
+                                    <div class="chain-step">
+                                        <div class="step-number">{{ @stepNum }}</div>
+                                        
+                                        <div class="step-header">
+                                            <div>
+                                                <div class="step-title">{{ @step.title }}</div>
+                                                <div class="step-type">{{ @step.type }}</div>
+                                            </div>
+                                            <check if="{{ @step.cve_id }}">
+                                                <span class="vuln-badge">{{ @step.cve_id }}</span>
+                                            </check>
+                                        </div>
+                                        
+                                        <div class="step-description">
+                                            {{ @step.description }}
+                                        </div>
+                                        
+                                        <check if="{{ @step.technical_details }}">
+                                            <div class="step-technical">
+                                                <div class="technical-label">Technical Details</div>
+                                                <div class="technical-content">{{ @step.technical_details }}</div>
+                                            </div>
+                                        </check>
+                                        
+                                        <check if="{{ @step.impact }}">
+                                            <div class="impact-indicator">
+                                                <span class="impact-icon">⚠️</span>
+                                                <span class="impact-text">{{ @step.impact }}</span>
+                                            </div>
+                                        </check>
+                                    </div>
+                                </repeat>
+                            </check>
+                        </div>
+                        
+                        <!-- Mitigation Recommendations -->
+                        <check if="{{ @path.mitigation }}">
+                            <div class="mitigation-section">
+                                <div class="mitigation-title">🛡️ Mitigation Strategy</div>
+                                <ul class="mitigation-steps">
+                                    <repeat group="{{ @path.mitigation }}" value="{{ @step }}">
+                                        <li>{{ @step }}</li>
+                                    </repeat>
+                                </ul>
+                            </div>
+                        </check>
+                        
+                        <!-- Actions -->
+                        <div class="path-actions">
+                            <a href="/scanner/attack-paths/{{ @path.id }}" class="action-btn primary-btn">
+                                View Full Analysis →
+                            </a>
+                            <button class="action-btn secondary-btn" data-path-id="{{ @path.id }}" onclick="generateReport(this.dataset.pathId)">
+                                📄 Generate Report
+                            </button>
+                            <button class="action-btn secondary-btn" data-path-id="{{ @path.id }}" onclick="viewVulnerabilities(this.dataset.pathId)">
+                                🔍 View Vulnerabilities
+                            </button>
+                        </div>
+                    </div>
+                </repeat>
+            </check>
+
+            <!-- Empty State -->
+            <check if="{{ count(@attack_paths) == 0 }}">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    <h3>No Attack Paths Identified</h3>
+                    <p>No exploitation chains have been discovered in your scans yet.</p>
+                    <p>Run comprehensive scans to identify potential attack paths.</p>
+                </div>
+            </check>
+
+        </div>
+    </div>
+
+    <script>
+        function generateReport(pathId) {
+            window.location.href = '/scanner/reports/generate?attack_path=' + pathId;
+        }
+        
+        function viewVulnerabilities(pathId) {
+            window.location.href = '/scanner/vulnerabilities?attack_path=' + pathId;
+        }
+    </script>
+
+    <include href="templates/parts/footerAdmin.html" />
+</body>
+</html>
